@@ -32,23 +32,23 @@
       }
     },
     "hugo-book": {
-      "reviewedAt": "2026-10-29T14:28:10.148Z",
-      "note": "Source documentation and upstream HEAD remain 8c72d869083982003b99e7eee10e2260fc506e66. Compared current article with prior reviewed source evidence; its added text/audio preparation section agrees with maintained workflow. No article change.",
+      "reviewedAt": "2026-12-20T13:30:35.357Z",
+      "note": "Upstream and local 922fc440. Corrected README and article after shelf, per-book resume, chapter player, auto-follow and music index review. Captured public shelf and player. Untracked preview data excluded.",
       "snapshot": {
         "source": "D:\\my-projects\\香草山\\xiangcaoshan",
-        "head": "8c72d869083982003b99e7eee10e2260fc506e66",
+        "head": "922fc44004a88cce7977db8054836721de222f4c",
         "sourceFiles": {
-          "README.md": "fc435812893fb1d6c6635b5d46be689dde46c47cef5d335ec3a724edf5b1b4eb",
-          "AGENTS.md": "8537e91e3217e5bf1a170bb5473af0f687d199c2008752de186ed5911d487bb4",
+          "README.md": "5e6e83477a2e680348b0fc81d138dcd2bf587ca1a53ac59e5750967e6eaba225",
+          "AGENTS.md": "d015186ae776b4ee1ea98fca55ce1fca96e21f6af7f4baa8ae408822bbdd2d6d",
           "docs/DESIGN.md": null,
           "docs/ARCHITECTURE_DECISIONS.md": null
         },
-        "articleHash": "a40ddd4e89cb54abc0340365c551ef21fe81b52b643697209e537f1fa9d576c7"
+        "articleHash": "a7d234881ff04c9adf95434812fa2146ff5873a979c67c336b356995ebff7f42"
       }
     },
     "second-brain": {
-      "reviewedAt": "2026-10-29T14:28:16.874Z",
-      "note": "Reviewed source documentation fingerprint unchanged; checked upstream ddfeb757d2a2916ba0df54dba4d2df8d6fd43c69 and no differences in reviewed README/AGENTS/system workflows/scripts. Dirty private notes/generated indexes excluded. No article change.",
+      "reviewedAt": "2026-12-20T13:30:37.977Z",
+      "note": "System README, guidance, workflows and scripts unchanged against prior review and upstream ddfeb757. No article change. Private vault content excluded.",
       "snapshot": {
         "source": "D:\\my-projects\\obsidian\\secondBrain\\第二大脑",
         "head": "b852b25f762a3d54fc9afe6083bfc3c75c2cdd77",
@@ -62,8 +62,8 @@
       }
     },
     "tcg-card-manager": {
-      "reviewedAt": "2026-10-29T14:28:20.553Z",
-      "note": "Reviewed README fingerprint and upstream b1dc5e2fe60cd821d71c5c9a63c947ebd3183b9e unchanged; dirty README/API research remains within previously reviewed evidence and limitations in article. No live collectors, private portfolio or credential reads; no article change.",
+      "reviewedAt": "2026-12-20T13:30:39.208Z",
+      "note": "Local and upstream HEAD b1dc5e2f. Prior reviewed README and article still match the documented collection and API limitations. No holdings or live collection used.",
       "snapshot": {
         "source": "D:\\my-projects\\卡牌交易助手",
         "head": "b1dc5e2fe60cd821d71c5c9a63c947ebd3183b9e",
@@ -77,18 +77,18 @@
       }
     },
     "notion-widgets": {
-      "reviewedAt": "2026-10-29T14:27:58.642Z",
-      "note": "Compared AGENTS, root/questions/gallery READMEs, cloud/app/dashboard state logic, SQL access/revision checks and gallery image preparation with final article. Remote HEAD df90654dc1188ed169727573ba433b334ecf7491 matches. Added question-box architecture and image-format compatibility; no production data or database writes.",
+      "reviewedAt": "2026-12-20T13:30:36.648Z",
+      "note": "Reviewed four widget READMEs, deck state, SQL, weather fallback, devotional and Worker routing. Public endpoints match 23a284fa. Corrected local README, article and screenshots. No live database operations.",
       "snapshot": {
         "source": "C:\\Users\\ducenhan\\Desktop\\Notion_Widgets",
-        "head": "df90654dc1188ed169727573ba433b334ecf7491",
+        "head": "23a284faf02f9adadb24c00e3d6285fe105a707c",
         "sourceFiles": {
-          "README.md": "fb4612accedaca5a89fda21e8ee650495f8bc1d4d65aadfa535d3b674f86a050",
+          "README.md": "c1947d1aeda85de44be6e8581091c998e6e9df5282ffe2750b9768e4751160fc",
           "AGENTS.md": "a377cc8b08321c9edc60ec756665543daab85f845f1a2a09def62d627d59264d",
           "docs/DESIGN.md": null,
           "docs/ARCHITECTURE_DECISIONS.md": null
         },
-        "articleHash": "3d65e52039d3a52b4f2156500bf42a752d0be638b5c44c634ee6c8b004822ae3"
+        "articleHash": "b8b99460fa580e1e89112da25faeda44752bc5873c38754542e51c9a68a8e35d"
       }
     },
     "pnyl": {
@@ -107,18 +107,18 @@
       }
     },
     "personal-website": {
-      "reviewedAt": "2026-10-29T14:28:26.543Z",
-      "note": "Compared current README, Projects loader/article UI and revised workflow against article. Upstream/local HEAD match 5c34acbe674fd1d2e393e7ed011a015b0a1afafa; changes since previous snapshot already represented or article maintenance. No article change.",
+      "reviewedAt": "2026-12-20T13:30:40.421Z",
+      "note": "Remote dev 089fc907 differs from committed local 2bf92e8e only in generated Toggl data. Reviewed source registry, workflow, loader and article. Local README and essay describe full sync. Verified built pages.",
       "snapshot": {
         "source": "D:\\my-projects\\personal website\\my-website\\vite-app",
-        "head": "5c34acbe674fd1d2e393e7ed011a015b0a1afafa",
+        "head": "2bf92e8e3c4a6ec33ae674023eefe388fd4f01b8",
         "sourceFiles": {
-          "README.md": "4be417142ca186304ec0f2dbd845e5549539e1d49927eeabc74c71f3b7f4e202",
-          "AGENTS.md": "e766eb877ae2b8e4552ebb2d08df3347ac868e2bb4e9cfe386309041528cad59",
+          "README.md": "7666cc04268c1613719aca9ae6881e2678b6c5177439a592577a16f4cdc08501",
+          "AGENTS.md": "7c7e74402154b09d8a9f73036a87fac88292ac5f9e61753235b2bf8b93ee2392",
           "docs/DESIGN.md": null,
           "docs/ARCHITECTURE_DECISIONS.md": null
         },
-        "articleHash": "03f05a5bd657601425e9acf975a67c2a428b44d15377ef98ea00f03ecc8bf941"
+        "articleHash": "56924c827e9346104159318b1c1d6fe7f884b74548b681c8bf9e16c4d7a8d87c"
       }
     }
   }

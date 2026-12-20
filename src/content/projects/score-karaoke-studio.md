@@ -18,11 +18,17 @@ The workflow is straightforward: import a score and a recording, mark the lyric 
 
 The app accepts a PDF or a set of score images, together with an audio file. I can draw boxes around the lyrics or divide the page with horizontal and vertical lines, then number the regions in the order they are sung. Repeated phrases can reuse the same region without drawing another box. For scores with several verses, automatic numbering offers a verse-by-verse order to review before applying it.
 
-In v0.1.12, the top score picker starts a new project from one PDF or image, then asks for audio. Dropping score files also starts a new project, but carries over the current audio unless a new recording is dropped with them. Only “更多歌谱” appends pages while preserving the existing recording, regions, and timing. Multi-page scores expose previous/next controls and a confirmed, undoable page deletion that removes the affected annotations while retaining other pages and the audio.
+The top score picker starts a new project from one PDF or image, then asks for audio. Dropping score files also starts a new project, but carries over the current audio unless a new recording is dropped with them. Only “更多歌谱” appends pages while preserving the existing recording, regions, and timing. Multi-page scores expose previous/next controls and a confirmed, undoable page deletion that removes the affected annotations while retaining other pages and the audio.
 
 While the recording plays, clicking the timing button or pressing Enter marks the first phrase, each following phrase, and the final ending. A zoomable timeline shows a locally separated vocal waveform as a reference. Phrase bars and their edges can be dragged to adjust the timing after the initial pass.
 
 Automatic region detection and alignment can suggest boxes and times using OCR, audio transcription, and waveform information. These are starting points to check: scan quality, repeated lyrics, and accompaniment can all affect the result.
+
+### When the Chorus Comes Back
+
+Suppose the chorus is on page one, the second verse ends on page two, and the singer returns to the chorus. In whole-region mode I can click the original box again. If the verse ended on number 11, the chorus gets number 12 even though I have gone back a page. Both numbers sit on the same box, each with its own timing.
+
+I link each repeat to its source region so it follows the box when I move a partition. Selecting a number and pressing Backspace removes just that occurrence and its timing. If I remove the original number first, the editor promotes a surviving repeat to own the partition and points the others at it. That keeps the remaining performances editable and the original box available.
 
 ## Preview and Export
 
@@ -66,6 +72,8 @@ The Python renderer produces RGB frames from the project at each output timestam
 
 This makes audio compatibility an explicit export constraint: an unsupported MP4 audio codec stops the export rather than silently triggering lossy conversion. Backend tests cover audio passthrough, timeline validation, scrolling, export destinations, model handling, and desktop updates.
 
+I often spot a timing error only after watching an export. I can edit the project, render again and choose a filename with Save As. The backend gives each job a temporary MP4 beside the destination. Only after the encoder returns and the file exists with a nonzero size does it replace the chosen video. A failed render leaves the earlier export available.
+
 ## Packaging and Current Scope
 
 The app works on one song at a time and saves the session so it can be continued after reopening. An offline package includes models and OCR tools; the standard package needs those prepared before the related features can be used. Windows packages need WebView2 Runtime and .NET Framework 4.8.
@@ -74,6 +82,6 @@ Cumulative updates reuse the existing runtime and model caches. Keeping installe
 
 The desktop app checks GitHub Releases at startup and every six hours, and also has a persistent manual check. Each check or retry creates a fresh network opener so a proxy enabled after startup can take effect. Installation checks local task readiness, verifies the package's SHA256 and compatibility, and blocks background editor actions while downloading and installing. A versioned frontend URL and cache revalidation prevent the updated executable from reopening an old cached interface while preserving the same origin for saved preferences.
 
-The article was checked against the v0.1.12 source and published GitHub Release. The repository includes tests for waveform refinement, stale-result isolation, import behavior, project actions, update networking, and frontend cache handling. Those tests were inspected as evidence; source application tests and media processing were not rerun for this article update.
+I checked the [v0.1.17 release](https://github.com/handeesome/score-karaoke-studio/releases/tag/v0.1.17) against the editor and export code. The regression cases include returning to an earlier page, removing the first number from a repeated region, and preserving a named video when the encoder fails. I reviewed those cases without running the desktop app or encoding a video.
 
 The useful part for me is keeping the score, singing order, and timing together. I can work directly with an existing score, correct individual phrases while listening, and check the synchronized result before exporting it.

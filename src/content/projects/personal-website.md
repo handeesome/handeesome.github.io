@@ -16,6 +16,8 @@ I do not treat it as a finished portfolio. The structure changes as my interests
 
 ## The Reading Library
 
+![The public reading timeline in dark mode, grouping finished books and reading minutes by month](/images/projects/personal-website/reading-timeline.png)
+
 The Library is the part I use most. It records books I have finished, books I am currently reading, and books I want to read next, together with dates, ratings, tags, notes, quotes, and cover images.
 
 A reading timeline groups finished books by month, which makes the archive feel more like a history than a database. I also import Toggl reading sessions and visualize how reading time was distributed across a day. Books in the time tracker connect back to their underlying sessions, so the chart is not just decorative: it remains a route into the source data.
@@ -36,7 +38,9 @@ I kept the shared navigation and theme palette while giving only Projects a comp
 
 The repository includes a reusable article-maintenance workflow and source registry. `npm run projects:audit` compares mapped local repositories, selected documentation hashes, article hashes, and Git state with the last reviewed snapshots. It makes no network requests and does not rewrite articles.
 
-The rest of the workflow is an evidence review: read current source documentation, check upstream revisions, compare meaningful behavior and implementation changes, then update the public article. Only completed comparisons establish review baselines. Remote-only or inaccessible sources stay explicitly unverified until checked, and article-maintenance changes are distinguished from changes to this website's product behavior.
+I compare the changes with the upstream branch and relevant releases before editing. In a full review I correct the local README first, then explain the change in the essay. For example, a README can tell readers how to resume a book. In the article I can explain why opening a saved position needs to behave differently from following a shared chapter link.
+
+I record a local snapshot only after comparing the final article with the source. If a checkout is missing, I can still record the remote commit I inspected without claiming to know what changed locally. I also separate edits to these essays from changes to the website itself, so maintaining this page doesn't keep triggering another rewrite.
 
 ## Technical Shape
 

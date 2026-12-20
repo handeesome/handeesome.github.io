@@ -28,6 +28,10 @@ I use the rest of the site as a home for projects, little web tools, demos, game
 
 The site also has a light and dark theme, and every page opens with a randomly selected quote from the public bookshelves.
 
+### Keeping the project articles up to date
+
+I keep the [project articles](src/content/projects/) alongside a [registry and review workflow](docs/project-article-sync-workflow.md). Running `npm run projects:audit` gives me a read-only comparison with the last local review. The full Projects workflow checks implementation changes and upstream versions, corrects relevant local READMEs, then updates the essays and screenshots where needed.
+
 ## Built with
 
 React · Vite · React Router · Firebase · Bootstrap · Recharts · Markdown

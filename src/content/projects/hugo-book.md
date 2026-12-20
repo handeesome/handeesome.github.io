@@ -1,7 +1,7 @@
 ---
 title: Xiangcaoshan Christian Reading Library
 date: 2025-01-21
-tags: [hugo, javascript, netlify, markdown]
+tags: [hugo, react, javascript, netlify, markdown]
 description: A Hugo reading and listening library with saved reading progress, adjustable typography, paragraph audio highlighting, music, and children's resources.
 ---
 
@@ -16,21 +16,33 @@ The heart of the project is a structured bookshelf: books are organized by autho
 
 ## What It Includes
 
-The reading experience is built around a browsable Christian bookshelf. Each book has its own chapter pages, making the content feel closer to a digital library than a flat collection of files. For books with available recordings, chapters can be played directly on the page, and a **play all** feature lets visitors continue listening without manually opening every chapter.
+![Xiangcaoshan bookshelf with title and author search, grid and list views, and a bookmark beside each book](/images/projects/hugo-book/bookshelf.png)
 
-The music section extends the same idea to worship media. It supports folders, sorting, pagination, thumbnails, and a remote media index, so the library can grow without forcing every item into hand-written pages. A separate children's section keeps family-friendly learning material easy to find.
+I can search by title or author, group books by author, or switch to a list when I want to scan the titles. Saving a favorite and saving a reading position are separate actions. I can set aside a book I have yet to start, or resume a chapter without adding the book to my favorites.
+
+Music and children's resources have their own search controls. A song can sit several pages deep in a folder. To make it findable from anywhere in the music library, the same Netlify function that serves paginated results can return a compact index across folders with `?index=1`.
 
 ## Technical Shape
 
-The site uses **Hugo** as the static site generator, with content stored primarily under `content/books`, `content/music`, and `content/children`. Markdown keeps the book chapters easy to maintain, while custom JavaScript handles bookshelf filtering, audio playback controls, and the interactive music index.
+The site uses **Hugo** as the static site generator, with content stored primarily under `content/books`, `content/music`, and `content/children`. Hugo renders the book links and responsive cover images. I mount **React** on the shelf controls and reuse the existing cover elements when the reader filters or reorders the list. That keeps each link connected to its reading-progress listener. The chapter reader and player use plain JavaScript.
 
 Two Netlify serverless functions support the parts that need dynamic behavior. One validates the requested book and audio path, then redirects to Alibaba Cloud OSS. Another reads a remote music manifest, groups folders, sorts entries, and returns paginated JSON with short-lived server and HTTP caching. Large audio and video files stay outside Git.
 
 ## Returning to a Long Book
 
-I added browser-local reading history for the 30 most recently visited reading pages. It saves the chapter, paragraph position, and paused audio progress. Opening the homepage directly can return to the latest chapter; explicit homepage links, reloads, browser back navigation, and chapter fragments retain their intended destinations. Audio resumes from its saved time only after the reader presses play. No reading history is sent to a server.
+I keep one position per book in the browser. Opening a cover resumes that book, and the homepage has a separate shortcut to the last book I read. I use an explicit resume link so a shared chapter link, a jump to a heading, or the browser's Back button can still take me where I intended to go.
+
+When I moved from page history to per-book bookmarks, the reader had to choose between several saved chapters. It gives priority to the last page I was reading and otherwise takes the newest position in each book. It restores the paragraph and my place within it when the screen width changes. For audio, it checks the book, track and file version before offering to resume. Playback waits for me to press play.
 
 Typography is part of the same problem. Readers can preview sans-serif or serif text and choose a body size from 14 to 26 pixels, with preferences saved locally. Changing the font keeps the current paragraph in view. On mobile, reading controls return progressively when scrolling upward and hide when scrolling down, while the table of contents reveals the current section. Navigation dialogs also handle keyboard focus.
+
+## Listening Within a Chapter
+
+![The chapter player in The Imitation of Christ, with speed, skip, sleep timer and automatic following controls](/images/projects/hugo-book/chapter-player.png)
+
+A chapter can span several recordings. I show one timeline across them. Seeking past the first recording subtracts each preceding track's duration to find the right file and offset. When all durations are known, the player can reuse one audio element and change its source as it moves through the chapter. Playback ends with the last track.
+
+I can also start from a timed paragraph and let the page scroll with the narration. If I scroll back to check an earlier line, I want the audio to keep going without the page snapping back. The reader watches for wheel, touch and keyboard input, so its own scrolling never triggers that pause in following. A floating control lets me return to the spoken paragraph.
 
 ## Connecting Paragraphs to Audio
 

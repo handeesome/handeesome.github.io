@@ -1,20 +1,21 @@
 ---
 title: Notion Widgets
 date: 2026-09-03
-tags: [javascript, notion, supabase, open-meteo]
-description: Self-hosted Notion widgets for a cloud gallery, two-city weather, and a shared question box with synchronized progress.
+tags: [javascript, notion, supabase, cloudflare-workers, open-meteo]
+description: Four Notion embeds for sharing photos, checking two cities’ weather, drawing conversation cards and reflecting on the year.
 ---
 
 Notion Widgets is a collection of small web components that I can host myself and embed into Notion with `/embed`. I started it because I wanted widgets that felt visually quiet, stayed under my control, and did not add someone else's branding or tracking to the page.
 
-The repository currently contains three widgets: a configurable image gallery, a weather card for Xiamen and Ningbo, and a question box called 留一个问题. Each widget is a standalone static page, so it can be previewed locally, deployed independently, and embedded without a framework or build step.
+The gallery and question deck need shared state. The weather cards need fresh forecasts. The year-end devotional only needs a readable page. I give each one its own URL, so I can embed a single tool in a note and choose how much infrastructure it needs.
 
 ## Links
 
 - **Source code:** [GitHub repository](https://github.com/handeesome/notion-widgets)
-- **Gallery configuration:** [Open the configuration page](https://handeesome.github.io/notion-widgets/gallery/configure.html) and add your private gallery ID as the `?id=` URL parameter
-- **Weather widget:** [Open the live widget](https://handeesome.github.io/notion-widgets/weather/)
-- **Question box:** [Open the local-storage version](https://handeesome.github.io/notion-widgets/questions/?mode=box); cross-device use requires the full private deck link generated during setup
+- **Gallery configuration:** [Open the configuration page](https://www.ducenhan.com/widgets/gallery/configure.html) and add your private gallery ID as the `?id=` URL parameter
+- **Weather widget:** [Open the live widget](https://www.ducenhan.com/widgets/weather/)
+- **Conversation cards:** [Draw a local sample card](https://www.ducenhan.com/widgets/questions/)
+- **Year-end devotional:** [Read Count His Blessings](https://www.ducenhan.com/widgets/devotional/year-end/)
 
 ## Gallery Widget
 
@@ -38,27 +39,29 @@ The repository contains only a Supabase publishable key. The random gallery ID i
 
 ## Weather Widget
 
-The weather widget shows current conditions for Xiamen and Ningbo in a compact two-card layout. It uses **Open-Meteo**, refreshes every ten minutes, and does not need an API key. The page can follow the system theme or be pinned to light or dark mode through a URL parameter.
+I use two cards to compare Shenzhen and Ningbo at a glance. Each shows the current temperature and conditions alongside today's forecast high and low. The cards fit a 442 × 300 pixel embed and can follow the system theme.
 
-![Xiamen and Ningbo Weather Widget](/images/projects/notion-widgets/weather-widget.png)
+![Shenzhen and Ningbo with current conditions and daily highs and lows](/images/projects/notion-widgets/shenzhen-ningbo.png)
 
-Both the typography and the animated weather icons were designed for a small Notion frame. The recommended embed size is only 442 × 300 pixels, so the widget keeps the information hierarchy simple: city, condition, temperature, and one animated visual cue.
+On my domain each card calls a same-origin **Cloudflare Worker**. It tries Caiyun when configured and falls back to Open-Meteo if the token is absent or the request fails. In a plain static preview the browser calls Open-Meteo directly.
 
-## 留一个问题: A Shared Question Box
+A failed refresh can leave a partly useful forecast. I allow a recent reading for up to three hours with its update time, but hide yesterday's high and low after midnight in Beijing. Each unavailable card retries after five seconds. Once it has data it returns to a ten-minute interval.
 
-![Question box cover in local mode, using example content](/images/projects/notion-widgets/question-box-cover.png)
+## 留一个问题
 
-The question widget gives a conversation one prompt at a time. Clicking the center opens a box or flips a card to reveal a question; clicking again prepares the next cover. A round does not repeat questions, and a new round avoids immediately repeating the previous question when the deck has more than one entry. Refreshing restores the current question and whether it was revealed. Keyboard operation and reduced-motion preferences are supported.
+![A sample conversation card in local mode, with single and multiple draws and a topic sidebar](/images/projects/notion-widgets/question-deck.png)
 
-![Question box after opening, showing a sample question in local mode](/images/projects/notion-widgets/question-box-revealed.png)
+The first click turns a card over. The next takes us straight to another question. In a group I can keep a collapsible history of the round, or choose a topic to narrow the deck. A round exhausts its pool before starting again. Switching topics clears the previous round.
 
-The separate Dashboard opens in a new tab. Its editable preview shares the widget's rendering and animations, but uses a fixed example question and never advances the real deck. I can edit six pieces of text in place, choose the default box or card appearance, and manage questions on a note wall. Text edits save after a short pause or on leaving the field. Individual questions stay covered until I choose to view them; viewing is separate from editing, and each entry retains its original added time.
+Going back one question takes more than swapping the text on the card. I save the previous card, the last draw, the round history and the remaining pool together. Restoring them together puts the question we skipped back into circulation. The deck also checks for selected text so copying a question won't accidentally draw another one.
+
+The dashboard lets me try the interaction with sample cards while I edit the labels and reorder the real topics. I can paste several prompts into a filtered list, switch topics and come back to the draft before saving. A separate wall of quick choices displays pairs such as “early mornings or late nights” side by side.
 
 ### Keeping Devices on the Same Question
 
-In cloud mode, Supabase stores the questions, presentation settings, remaining question indices, current question, reveal state, and revision number. Database RPCs lock the deck row and check the revision before changing it. If two devices act on the same old state, the stale action receives the current deck instead of drawing another question or overwriting newer progress.
+In cloud mode, Supabase stores the questions, presentation settings, topic, draw mode, remaining indices, active card, history and revision number. Database RPCs lock the deck row and check the revision before changing it. If two devices act on the same old state, the stale action receives the current deck instead of drawing another question or overwriting newer progress.
 
-Realtime broadcasts carry a revision hint. Clients then read authoritative state through RPC rather than trusting question content in the broadcast. Visible pages also check every five seconds to recover missed notifications. Devices already watching can animate the new state in their own box or card style; a late arrival restores the latest state without replaying an old animation. Network latency means the animations are not frame-synchronized.
+Realtime broadcasts carry a revision hint. Clients then read authoritative state through RPC rather than trusting question content in the broadcast. Visible pages also check every five seconds to recover missed notifications. Devices animate changes locally. A device that reconnects reads the latest state without replaying intervening draws.
 
 Dashboard saves read the latest deck and can merge edits to different questions or settings, with up to three attempts. A conflicting edit to the same field keeps my unsaved input and requires an explicit retry. Changing the question list starts a new round; changing presentation settings preserves progress. A failed shared operation does not silently fall back to a separate local deck or automatically retry a draw that may already have succeeded.
 
@@ -66,11 +69,21 @@ Dashboard saves read the latest deck and can merge edits to different questions 
 
 Without an `id`, the widget uses `localStorage` and does not synchronize between devices. Notion embeds and ordinary browser tabs may have separate storage. With an ID, the full deck link grants both viewing and editing access: there is no account login or read-only sharing role. The eye buttons hide spoilers, not data from someone who holds that link.
 
-The supplied schema enables RLS and revokes direct table access from browser roles. Limited RPCs check that the requested random deck ID matches the request header before accessing a deck. This keeps table enumeration out of the browser API while retaining the deliberate shared-link access model. Existing installations need the presentation migration for shared text and default appearance; it preserves their questions and progress.
+The supplied schema enables RLS and revokes direct table access from browser roles. Limited RPCs check that the requested random deck ID matches the request header before accessing a deck. This keeps table enumeration out of the browser API while retaining the deliberate shared-link access model. The tabletop and topic migrations add the shared draw state and topic-aware operations. The presentation update lets the dashboard save topic order.
 
-## Technical Shape and Verification
+## A Reading Page for December 30
 
-All three widgets use plain **HTML, CSS, and JavaScript**. Static hosting serves their interfaces; Open-Meteo supplies weather, while Supabase supplies gallery storage and shared question state. The question widget uses native fetch for RPCs and the official Supabase JavaScript client from a CDN for Realtime. Periodic reads still work if that client cannot load.
+![The opening of Count His Blessings with the reading for December 30](/images/projects/notion-widgets/year-end.png)
+
+I made *Count His Blessings* as a year-end reading for a Notion page. After a reading and an optional conversation in pairs, the closing exercise asks for three things to give thanks for, two concerns to entrust to God and one change to practice. Readers keep their answers in their own notes. The page has no form or answer database.
+
+I serve the fonts and decorations with the text so the reading works without JavaScript. The optional song uses a YouTube embed and needs a connection to that service.
+
+## Deployment and Verification
+
+The four interfaces use plain HTML, CSS and JavaScript. A dedicated Worker serves `/widgets/*` on my domain. I can release an embed without rebuilding my personal website or changing a link already pasted into Notion. The build packages tracked assets and reports its commit in the `X-Widgets-Commit` response header, so I can check which version a URL serves.
+
+The question deck uses native fetch for RPCs and loads the Supabase Realtime client from a CDN. Periodic reads still work if that client cannot load.
 
 The source documents frontend regression coverage for question selection, refresh recovery, cross-device updates, revision conflicts, failed connections, and preview isolation, together with rollback-based SQL checks on synthetic decks. Gallery tests simulate WebP/PNG encoding and HEIC failures; they do not establish iPhone compatibility. These are source-documented checks, not database or device tests performed for this article update.
 
